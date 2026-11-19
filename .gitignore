@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 数据库（含真实数据，不入库；首次启动自动生成）
+*.db
+*.db-journal
+*.sqbpro
+
+# macOS
+.DS_Store
+.Rhistory
+
+# Node
+node_modules/
