@@ -1,62 +1,64 @@
-# TakeALL 回收平台
+# TakeALL — Second-hand Recycling Platform
 
-一个前后端一体的回收预约小程序后台：客户下单回收 → 骑手接单取件 → 中心收货结算 → 管理员管控。
+**English** | [简体中文](README.zh-CN.md)
 
-- 后端：Python Flask（单文件 `app.py` + SQLite，同时托管前端构建产物）
-- 前端：React 18 + Vite + Electron
-- 数据库：`reloop.db`（SQLite，首次启动自动建表 + 种子数据，无需手动建库）
+An end-to-end recycling booking platform: customers place pickup requests → riders accept and collect → the centre prices and settles → admins govern users, categories and audit logs.
+
+- **Backend**: Python Flask (single file `app.py` + SQLite, also serves the built front-end)
+- **Frontend**: React 18 + Vite + Electron
+- **Database**: `reloop.db` (SQLite — tables and seed data are created automatically on first start, no manual setup)
 
 ---
 
-## 一、目录结构
+## 1. Project Structure
 
 ```
 recycling-react/
-├── app.py                 # 后端全部逻辑（API + 状态机 + 数据库）
-├── reloop.db              # SQLite 数据库（首次运行自动生成）
-├── requirements.txt       # 后端依赖清单（venv + pip install -r 安装）
-└── webui/                 # ★ 前端工程（前端朋友主要改这里）
+├── app.py                 # All backend logic (API + state machine + database)
+├── reloop.db              # SQLite database (auto-generated on first run)
+├── requirements.txt       # Backend dependencies (install with pip)
+└── webui/                 # ★ Front-end project (front-end work happens here)
     ├── package.json
-    ├── vite.config.js     # 开发端口 5173，并将 /api 代理到 5000
+    ├── vite.config.js     # Dev port 5173, proxies /api to port 5000
     ├── index.html
-    ├── electron/          # 桌面端壳（main.js / preload.js）
-    ├── dist/              # 构建产物（后端会托管这个目录）
-    └── src/               # ★ 前端源码入口
-        ├── main.jsx           # React 挂载入口
-        ├── App.jsx            # 角色路由（登录后按角色切视图）
-        ├── api.js             # 所有后端接口封装（带 token）
-        ├── styles.css         # 全局样式
+    ├── electron/          # Desktop shell (main.js / preload.js)
+    ├── dist/              # Build output (served by the backend)
+    └── src/               # ★ Front-end source entry
+        ├── main.jsx           # React mount point
+        ├── App.jsx            # Role routing (switches view by role after login)
+        ├── api.js             # All API wrappers (attaches Bearer token)
+        ├── styles.css         # Global styles
         └── components/
-            ├── LoginPage.jsx      # 手机号登录 / 注册
-            ├── Shell.jsx          # 顶部导航壳
-            ├── CustomerView.jsx   # 客户：下单 / 我的回收 / 取消 / 证书
-            ├── RiderView.jsx      # 骑手：接单 / 拒单 / 取件 / 送达
-            ├── CentreView.jsx     # 中心：确认收货 / 结算
-            └── AdminView.jsx      # 管理员：用户 / 分类价格 / 审计
+            ├── LoginPage.jsx      # Account-number login / registration
+            ├── Shell.jsx          # Top navigation shell
+            ├── CustomerView.jsx   # Customer: new request / my requests / approve price / free return
+            ├── RiderView.jsx      # Rider: accept / decline / pickup / arrival
+            ├── CentreView.jsx     # Centre: receipts / pricing / returns
+            └── AdminView.jsx      # Admin: users / category pricing / audit logs
 ```
 
 ---
 
-## 二、环境要求
+## 2. Requirements
 
-| 依赖 | 推荐版本 |
+| Dependency | Recommended version |
 |---|---|
-| Python | **3.10**（开发时使用 3.10.0，兼容 3.10+） |
-| Node.js | **20 LTS**（最低 18+） |
-| npm | 随 Node 20 自带（10.x） |
-| 操作系统 | macOS 12 Monterey 及以上（Windows / Linux 亦可运行，仅路径命令略有差异） |
+| Python | **3.10** (developed on 3.10.0, compatible with 3.10+) |
+| Node.js | **20 LTS** (minimum 18+) |
+| npm | Bundled with Node 20 (10.x) |
+| OS | macOS 12 Monterey or later (Windows / Linux also work; only path commands differ slightly) |
 
-后端 Python 依赖只有 `Flask`（会自动带上 `werkzeug` / `itsdangerous` / `jinja2` 等），已写进 `requirements.txt`。
+The only Python dependency is `Flask` (which pulls in `werkzeug` / `itsdangerous` / `jinja2`, etc.), pinned in `requirements.txt`.
 
 ---
 
-## 三、启动后端（从虚拟环境开始）
+## 3. Running the Backend (from a clean virtual environment)
 
-> 项目不带虚拟环境，请先自己建一个（跨平台通用）。
+> The project does not ship a virtual environment — create your own first (works on all platforms).
 
-### 1) 创建并激活虚拟环境
+### 1) Create and activate a virtual environment
 
-macOS / Linux：
+macOS / Linux:
 
 ```bash
 cd recycling-react
@@ -64,7 +66,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Windows（PowerShell）：
+Windows (PowerShell):
 
 ```powershell
 cd recycling-react
@@ -72,50 +74,50 @@ py -3 -m venv .venv
 .venv\Scripts\activate
 ```
 
-### 2) 安装后端依赖
+### 2) Install backend dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3) 启动后端
+### 3) Start the backend
 
 ```bash
 python app.py
 ```
 
-启动成功后看到：
+On success you will see:
 
 ```
  * Running on http://127.0.0.1:5000
 ```
 
-**首次启动会自动创建 `reloop.db` 并写入种子数据**（演示账号 + 分类价格）。后端同时托管了前端 `webui/dist`，所以此时直接浏览器打开 http://127.0.0.1:5000 就能用完整界面。
+**On first start the app automatically creates `reloop.db` and seeds it** (demo accounts + category prices). The backend also serves the front-end build in `webui/dist`, so opening http://127.0.0.1:5000 in a browser gives you the full application immediately.
 
 ---
 
-## 四、启动前端
+## 4. Running the Frontend
 
-> 两种方式二选一。若只是体验/验收，用方式 1 更省事；若要**改前端代码看热更新**，用方式 2。
+> Two options — pick one. For a quick demo use option 1; to modify front-end code with hot reload use option 2.
 
-### 方式 1：直接用后端托管的前端（无需单独起前端）
+### Option 1: Use the front-end served by the backend (no dev server needed)
 
-前提：`webui/dist` 已存在（仓库里已带构建产物）。
+Requires `webui/dist` to exist (a pre-built copy is included in the repository).
 
 ```bash
-# 只要后端跑着，直接访问即可
+# With the backend running, just open:
 # http://127.0.0.1:5000
 ```
 
-如果前端代码改了，需要重新构建一次再刷新：
+If the front-end code changes, rebuild once and refresh:
 
 ```bash
 cd webui
 npm install
-npm run build     # 产物输出到 webui/dist，后端自动读到
+npm run build     # outputs to webui/dist, picked up by the backend automatically
 ```
 
-### 方式 2：前端开发模式（Vite 热更新 + Electron 桌面窗口）
+### Option 2: Front-end dev mode (Vite hot reload + Electron desktop window)
 
 ```bash
 cd recycling-react/webui
@@ -123,54 +125,68 @@ npm install
 npm run dev
 ```
 
-- Vite 跑在 http://127.0.0.1:5173（改代码自动热更新）
-- `/api` 请求会代理到 `http://127.0.0.1:5000`，所以**后端必须先跑起来**
-- 会同时弹出 Electron 桌面窗口
+- Vite runs at http://127.0.0.1:5173 (hot reload on save)
+- `/api` requests are proxied to `http://127.0.0.1:5000`, so **the backend must be running first**
+- An Electron desktop window opens alongside
 
 ---
 
-## 五、从哪里进入/修改前端代码
+## 5. Where to Modify Front-end Code
 
-前端源码全部在 **`webui/src/`**（详见上方目录结构）。按需求对号入座：
+All front-end source lives in **`webui/src/`** (see the structure above). Find your target:
 
-| 你想改什么 | 改哪个文件 |
+| What you want to change | File |
 |---|---|
-| 某个角色的页面交互 / 按钮 / 状态展示 | `webui/src/components/*.jsx`（对应角色视图） |
-| 调用后端哪个接口、传参、token 处理 | `webui/src/api.js` |
-| 登录后如何切到哪个角色视图、鉴权跳转 | `webui/src/App.jsx` |
-| 配色 / 全局样式 / 组件样式 | `webui/src/styles.css` |
-| React 挂载入口 / 引入全局样式 | `webui/src/main.jsx` |
-| 页面 `<head>` / 标题 | `webui/index.html` |
+| A role's page interactions / buttons / status display | `webui/src/components/*.jsx` (matching role view) |
+| Which API is called, parameters, token handling | `webui/src/api.js` |
+| Role routing after login / auth redirects | `webui/src/App.jsx` |
+| Colors / global styles / component styles | `webui/src/styles.css` |
+| React mount point / global style imports | `webui/src/main.jsx` |
+| Page `<head>` / title | `webui/index.html` |
 
-改动后生效方式：
+How changes take effect:
 
-- **开发模式（`npm run dev`）**：保存即热更新，刷新 5173 页面即可。
-- **生产模式（后端托管）**：`cd webui && npm run build`，然后刷新 http://127.0.0.1:5000。
+- **Dev mode (`npm run dev`)**: hot reload on save, refresh the 5173 page.
+- **Production mode (served by backend)**: `cd webui && npm run build`, then refresh http://127.0.0.1:5000.
 
 ---
 
-## 六、默认演示账号
+## 6. Default Demo Accounts
 
-| 角色 | 账号 | 密码 |
+| Role | Account | Password |
 |---|---|---|
-| 管理员 | `0001` | `admin123` |
-| 客户甲 | `0002` | `123456` |
-| 骑手甲 | `0003` | `123456` |
-| 中心操作员 | `0004` | `123456` |
-| 骑手乙 | `0005` | `123456` |
+| Admin | `0001` | `admin123` |
+| Customer A | `0002` | `123456` |
+| Rider A | `0003` | `123456` |
+| Centre Operator | `0004` | `123456` |
+| Rider B | `0005` | `123456` |
 
-预置回收分类（单价按「整数分」存）：手机数码 ¥20、大家电 ¥5、小家电 ¥3、废旧金属 ¥8、纸类 ¥1、交通工具 ¥1。
+Admin accounts are protected and **cannot be disabled** (the API rejects it with 403), so you can never lock yourself out of the system.
+
+Preloaded recycling categories (unit prices stored as integer cents): Phones & Digital ¥20, Major Appliances ¥5, Small Appliances ¥3, Scrap Metal ¥8, Paper & Cardboard ¥1, Vehicles ¥1.
 
 ---
 
-## 七、后端 API 概览
+## 7. Backend API Overview
 
-后端入口是 [app.py](app.py)，统一在 `/api/v1/` 下（`GET/POST`）：
+The backend entry point is [app.py](app.py); all endpoints live under `/api/v1/` (`GET`/`POST`):
 
-- 认证：`/auth/login`、`/auth/register`、`/auth/me`、`/auth/logout`
-- 客户：`/requests`、`/requests/<id>`、`/requests/<id>/cancel`、`/categories`
-- 骑手：`/rider/jobs`、`/requests/<id>/accept`、`/requests/<id>/reject`、`/requests/<id>/pickup`、`/requests/<id>/arrive`
-- 中心：`/centre/incoming`、`/centre/receipts`、`/centre/settlement-queue`、`/settlements`
-- 管理员：`/admin/users`、`/admin/users/<id>/status`、`/admin/categories`、`/admin/audit`
+- **Auth**: `/auth/login`, `/auth/register`, `/auth/me`, `/auth/logout`
+- **Customer**: `/requests`, `/requests/<id>`, `/requests/<id>/cancel`, `/requests/<id>/approve`, `/requests/<id>/request-return`, `/categories`
+- **Rider**: `/rider/jobs`, `/requests/<id>/accept`, `/requests/<id>/reject`, `/requests/<id>/pickup`, `/requests/<id>/arrive`
+- **Centre**: `/centre/incoming`, `/centre/receipts`, `/centre/settlement-queue`, `/centre/returns`, `/centre/returns/<id>/complete`, `/settlements`
+- **Admin**: `/admin/users`, `/admin/users/<id>/status`, `/admin/categories`, `/admin/audit`
 
-请求头统一携带 `Authorization: Bearer <token>`。状态机（PENDING → ASSIGNED → ACCEPTED → PICKED_UP → AT_CENTRE → SETTLED，另含 CANCELLED / EXPIRED）与各接口的鉴权对应关系都在 `app.py` 里，可直接对照。
+All requests carry `Authorization: Bearer <token>`.
+
+**Request lifecycle — 11 states:**
+
+```
+PENDING → ASSIGNED → ACCEPTED → PICKED_UP → AT_CENTRE → PRICED → SETTLED
+                                                          │
+                                     (customer disagrees) ↓
+                                          RETURN_REQUESTED → RETURNED
+terminal states: CANCELLED / EXPIRED
+```
+
+After the centre prices a request (`AT_CENTRE → PRICED`), the customer chooses: **agree** → the request settles and a recycling certificate is issued, or **disagree** → a free return is requested and the centre completes it. The mapping between endpoints, roles and valid transitions is all in `app.py`.
